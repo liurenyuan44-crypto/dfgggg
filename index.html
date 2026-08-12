@@ -1,0 +1,1557 @@
+# 🦕 高级简约风恐龙游戏网站设计方案
+
+让我为你打造一个兼具视觉美学与游戏体验的完整网站。我将从架构设计、视觉系统、交互逻辑到代码实现，给你一个完整的、可直接运行的方案。
+
+---
+
+## 设计哲学
+
+这个设计遵循 **"少即是多"** 的极简主义美学——就像恐龙在白垩纪末期的消逝，用最克制的语言诉说最震撼的故事。视觉上采用暗色调 + 骨白色系，像一块远古化石被灯光照亮的瞬间。
+
+---
+
+## 完整代码实现
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DINO — 远古奔跑者</title>
+  <style>
+    /* ============================================
+       CSS 变量系统 — 整个视觉语言的基石
+    ============================================ */
+    :root {
+      --bg-primary:      #0a0a0f;
+      --bg-secondary:    #111118;
+      --bg-card:         #16161f;
+      --bg-glass:        rgba(255,255,255,0.03);
+      --accent-primary:  #c8f0a0;   /* 远古苔藓绿 */
+      --accent-secondary:#7dd4fc;   /* 冰川蓝 */
+      --accent-warm:     #fbbf24;   /* 琥珀黄 */
+      --accent-danger:   #f87171;   /* 熔岩红 */
+      --text-primary:    #f0ede8;   /* 骨白 */
+      --text-secondary:  #8b8b9a;
+      --text-muted:      #4a4a5a;
+      --border-subtle:   rgba(255,255,255,0.06);
+      --border-accent:   rgba(200,240,160,0.2);
+      --shadow-glow:     0 0 40px rgba(200,240,160,0.08);
+      --shadow-card:     0 8px 32px rgba(0,0,0,0.4);
+      --radius-sm:       8px;
+      --radius-md:       16px;
+      --radius-lg:       24px;
+      --radius-xl:       32px;
+      --font-display:    'Courier New', Courier, monospace;
+      --font-body:       -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --transition:      all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================
+       全局重置与基础
+    ============================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* 全局背景噪点纹理 — 模拟化石质感 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(200,240,160,0.04) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============================================
+       导航栏
+    ============================================ */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(10,10,15,0.7);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .nav-logo-icon {
+      font-size: 24px;
+      filter: drop-shadow(0 0 8px rgba(200,240,160,0.6));
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    .nav-logo-text {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: var(--bg-glass);
+    }
+
+    .nav-cta {
+      background: var(--accent-primary) !important;
+      color: var(--bg-primary) !important;
+      font-weight: 600;
+    }
+
+    .nav-cta:hover {
+      background: #d4f5a8 !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(200,240,160,0.3);
+    }
+
+    /* ============================================
+       Hero 区域 — 史前感官冲击
+    ============================================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* 背景装饰层 */
+    .hero-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(200,240,160,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,240,160,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(200,240,160,0.08);
+      border: 1px solid var(--border-accent);
+      border-radius: 100px;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 32px;
+      animation: fadeInDown 0.8s ease both;
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 10vw, 120px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.8s ease 0.1s both;
+    }
+
+    .hero-title-line1 {
+      display: block;
+      color: var(--text-primary);
+    }
+
+    .hero-title-line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(200,240,160,0.3));
+    }
+
+    .hero-subtitle {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+      animation: fadeInUp 0.8s ease 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.8s ease 0.3s both;
+    }
+
+    /* 主按钮 */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      background: var(--accent-primary);
+      color: var(--bg-primary);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 0 0 0 rgba(200,240,160,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(200,240,160,0.35);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* 次级按钮 */
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,0.15);
+      background: var(--bg-glass);
+      transform: translateY(-2px);
+    }
+
+    /* Hero 恐龙装饰 */
+    .hero-dino-scene {
+      position: relative;
+      margin-top: 80px;
+      animation: fadeInUp 0.8s ease 0.4s both;
+    }
+
+    .hero-stats-bar {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      margin-top: 60px;
+      padding-top: 60px;
+      border-top: 1px solid var(--border-subtle);
+      animation: fadeInUp 0.8s ease 0.5s both;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      line-height: 1;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 8px;
+      display: block;
+    }
+
+    /* ============================================
+       游戏画布区域
+    ============================================ */
+    .game-section {
+      position: relative;
+      padding: 100px 40px;
+      z-index: 1;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 17px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* 游戏容器 */
+    .game-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .game-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+      position: relative;
+    }
+
+    /* 游戏顶部信息栏 */
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+
+    .hud-score-group {
+      display: flex;
+      gap: 32px;
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hud-value {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .hud-value.score-flash {
+      color: var(--accent-primary);
+      text-shadow: 0 0 20px rgba(200,240,160,0.6);
+    }
+
+    .hud-controls-hint {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+    }
+
+    /* Canvas */
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* 游戏叠加层 */
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease;
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    }
+
+    .game-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: breathe 2s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(200,240,160,0.4));
+    }
+
+    .overlay-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .overlay-subtitle {
+      color: var(--text-secondary);
+      font-size: 15px;
+      margin-bottom: 32px;
+      text-align: center;
+      max-width: 300px;
+    }
+
+    .overlay-score-display {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+      text-shadow: 0 0 30px rgba(200,240,160,0.5);
+    }
+
+    .overlay-score-label {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    /* ============================================
+       排行榜区域
+    ============================================ */
+    .leaderboard-section {
+      padding: 100px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .leaderboard-grid {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .leaderboard-item {
+      display: grid;
+      grid-template-columns: 48px 1fr auto auto;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .leaderboard-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--text-muted);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .leaderboard-item.rank-1::before { background: var(--accent-warm); }
+    .leaderboard-item.rank-2::before { background: var(--text-secondary); }
+    .leaderboard-item.rank-3::before { background: #cd7f32; }
+
+    .leaderboard-item:hover {
+      border-color: rgba(255,255,255,0.1);
+      transform: translateX(4px);
+      background: var(--bg-secondary);
+    }
+
+    .rank-badge {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .rank-1 .rank-badge { color: var(--accent-warm); }
+    .rank-2 .rank-badge { color: var(--text-secondary); }
+    .rank-3 .rank-badge { color: #cd7f32; }
+    .rank-other .rank-badge { color: var(--text-muted); }
+
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .player-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .player-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .player-score {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      text-align: right;
+    }
+
+    .player-medal {
+      font-size: 20px;
+      text-align: center;
+    }
+
+    /* ============================================
+       特性卡片
+    ============================================ */
+    .features-section {
+      padding: 100px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .features-grid {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      padding: 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(200,240,160,0.04) 0%, transparent 70%);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .feature-card:hover::after {
+      opacity: 1;
+    }
+
+    .feature-icon {
+      font-size: 36px;
+      margin-bottom: 20px;
+      display: block;
+      filter: drop-shadow(0 0 12px rgba(200,240,160,0.3));
+    }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ============================================
+       页脚
+    ============================================ */
+    footer {
+      padding: 60px 40px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: 0.3em;
+      color: var(--accent-primary);
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* ============================================
+       动画关键帧
+    ============================================ */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.05); }
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(200,240,160,0.4); }
+      50%       { opacity: 0.7; box-shadow: 0 0 0 6px rgba(200,240,160,0); }
+    }
+
+    @keyframes scoreFloat {
+      0%   { opacity:1; transform: translateY(0); }
+      100% { opacity:0; transform: translateY(-40px); }
+    }
+
+    @keyframes groundShake {
+      0%,100% { transform: translateX(0); }
+      25%     { transform: translateX(-3px); }
+      75%     { transform: translateX(3px); }
+    }
+
+    /* ============================================
+       响应式
+    ============================================ */
+    @media (max-width: 768px) {
+      .nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 20px 60px; }
+      .hero-stats-bar { gap: 24px; flex-wrap: wrap; }
+      .game-section, .leaderboard-section, .features-section { padding: 60px 20px; }
+      .hud-controls-hint { display: none; }
+      footer { padding: 40px 20px; flex-direction: column; text-align: center; }
+    }
+
+    /* ============================================
+       滚动条美化
+    ============================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb {
+      background: var(--text-muted);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+    /* ============================================
+       选中文字颜色
+    ============================================ */
+    ::selection {
+      background: rgba(200,240,160,0.2);
+      color: var(--accent-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 导航栏 ==================== -->
+  <nav class="nav">
+    <a class="nav-logo" href="#">
+      <span class="nav-logo-icon">🦕</span>
+      <span class="nav-logo-text">DINO</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#game">开始游戏</a></li>
+      <li><a href="#leaderboard">排行榜</a></li>
+      <li><a href="#features">特性</a></li>
+      <li><a href="#game" class="nav-cta">立即挑战 →</a></li>
+    </ul>
+  </nav>
+
+  <!-- ==================== Hero ==================== -->
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      <span>6600万年前 · 它们统治地球</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="hero-title-line1">ENDLESS</span>
+      <span class="hero-title-line2">DINO RUN</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      极简像素美学，史诗级生存挑战。<br/>
+      一次跳跃，决定命运——你能跑多远？
+    </p>
+
+    <div class="hero-actions">
+      <a href="#game" class="btn-primary">
+        <span>🎮</span>
+        <span>开始奔跑</span>
+      </a>
+      <a href="#leaderboard" class="btn-ghost">
+        <span>🏆</span>
+        <span>查看排行榜</span>
+      </a>
+    </div>
+
+    <div class="hero-stats-bar">
+      <div class="stat-item">
+        <span class="stat-number" id="totalPlays">0</span>
+        <span class="stat-label">总游戏次数</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="globalBest">0</span>
+        <span class="stat-label">历史最高分</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="totalPlayers">1</span>
+        <span class="stat-label">活跃玩家</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 游戏区域 ==================== -->
+  <section class="game-section" id="game">
+    <div class="section-header">
+      <span class="section-tag">// 游戏区</span>
+      <h2 class="section-title">开始你的旅程</h2>
+      <p class="section-desc">按 Space / ↑ 键跳跃，按 ↓ 键俯冲。点击屏幕也可操控。</p>
+    </div>
+
+    <div class="game-wrapper">
+      <div class="game-container">
+        <!-- HUD 信息栏 -->
+        <div class="game-hud">
+          <div class="hud-score-group">
+            <div class="hud-item">
+              <span class="hud-label">当前分数</span>
+              <span class="hud-value" id="currentScore">00000</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">最高纪录</span>
+              <span class="hud-value" id="bestScore">00000</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">速度等级</span>
+              <span class="hud-value" id="speedLevel">1</span>
+            </div>
+          </div>
+          <div class="hud-controls-hint">
+            <span class="kbd">SPACE</span>
+            <span style="color:var(--text-muted);font-size:13px;">或</span>
+            <span class="kbd">↑</span>
+            <span style="color:var(--text-muted);font-size:13px;">跳跃</span>
+            <span class="kbd">↓</span>
+            <span style="color:var(--text-muted);font-size:13px;">俯冲</span>
+          </div>
+        </div>
+
+        <!-- Canvas 游戏画布 -->
+        <canvas id="gameCanvas" width="900" height="300"></canvas>
+
+        <!-- 游戏叠加层 -->
+        <div class="game-overlay" id="gameOverlay">
+          <div class="overlay-icon" id="overlayIcon">🦕</div>
+          <div class="overlay-title" id="overlayTitle">准备奔跑</div>
+          <div class="overlay-subtitle" id="overlaySubtitle">按 Space / ↑ 或点击屏幕开始游戏</div>
+          <div class="overlay-score-display" id="overlayScore" style="display:none;"></div>
+          <div class="overlay-score-label" id="overlayScoreLabel" style="display:none;"></div>
+          <button class="btn-primary" id="startBtn">
+            <span>🦕</span>
+            <span id="startBtnText">开始游戏</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 排行榜 ==================== -->
+  <section class="leaderboard-section" id="leaderboard">
+    <div class="section-header">
+      <span class="section-tag">// 排行榜</span>
+      <h2 class="section-title">远古猎人殿堂</h2>
+      <p class="section-desc">只有最强的奔跑者才能在这里留名。</p>
+    </div>
+
+    <div class="leaderboard-grid" id="leaderboardGrid">
+      <!-- 由 JS 动态生成 -->
+    </div>
+  </section>
+
+  <!-- ==================== 特性 ==================== -->
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <span class="section-tag">// 游戏特性</span>
+      <h2 class="section-title">为什么选择 DINO</h2>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <h3 class="feature-title">自适应难度</h3>
+        <p class="feature-desc">游戏速度随分数递增，障碍物间距动态压缩，每一局都是一次全新的极限挑战。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🎨</span>
+        <h3 class="feature-title">昼夜交替系统</h3>
+        <p class="feature-desc">每500分触发一次昼夜切换，背景色调随之变化，沉浸感随时间流逝不断加深。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🦅</span>
+        <h3 class="feature-title">飞行障碍物</h3>
+        <p class="feature-desc">随机出现的翼龙需要俯冲闪避，迫使玩家掌握跳跃与俯冲两种策略的完美结合。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">💾</span>
+        <h3 class="feature-title">本地数据持久化</h3>
+        <p class="feature-desc">最高分数自动保存至本地，排行榜数据永久留存，每一次突破都被忠实记录。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📱</span>
+        <h3 class="feature-title">全平台兼容</h3>
+        <p class="feature-desc">键盘、触摸屏、鼠标点击均可操控，响应式设计让手机与桌面体验同样流畅。</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🌟</span>
+        <h3 class="feature-title">粒子特效系统</h3>
+        <p class="feature-desc">跳跃时的尘埃、碰撞时的粒子爆炸、分数里程碑的光晕——每个动作都有视觉反馈。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 页脚 ==================== -->
+  <footer>
+    <div class="footer-logo">🦕 DINO</div>
+    <p class="footer-copy">© 2025 DINO RUN · 用像素致敬远古</p>
+    <ul class="footer-links">
+      <li><a href="#game">游戏</a></li>
+      <li><a href="#leaderboard">排行</a></li>
+      <li><a href="#features">关于</a></li>
+    </ul>
+  </footer>
+
+  <!-- ==================== 游戏引擎 JS ==================== -->
+  <script>
+  (() => {
+    'use strict';
+
+    /* =============================================
+       核心配置
+    ============================================= */
+    const CONFIG = {
+      gravity:         0.6,
+      jumpForce:      -14,
+      duckJumpForce:   -8,
+      groundY:         240,
+      dinoX:           80,
+      initialSpeed:    6,
+      maxSpeed:        18,
+      speedIncrement:  0.0008,
+      scorePerFrame:   0.1,
+      nightModeScore:  500,
+      obstacleMinGap:  280,
+      obstacleMaxGap:  520,
+      canvasWidth:     900,
+      canvasHeight:    300,
+    };
+
+    /* =============================================
+       调色板 — 响应昼夜状态
+    ============================================= */
+    const PALETTE = {
+      day: {
+        bg:          '#0a0a0f',
+        ground:      '#1e1e2a',
+        groundLine:  'rgba(200,240,160,0.15)',
+        dino:        '#c8f0a0',
+        obstacle:    '#f87171',
+        pterodactyl: '#7dd4fc',
+        cloud:       'rgba(255,255,255,0.04)',
+        star:        'rgba(255,255,255,0)',
+        scoreColor:  '#c8f0a0',
+        particle:    '#c8f0a0',
+      },
+      night: {
+        bg:          '#06060c',
+        ground:      '#0f0f1a',
+        groundLine:  'rgba(125,212,252,0.2)',
+        dino:        '#7dd4fc',
+        obstacle:    '#c084fc',
+        pterodactyl: '#fbbf24',
+        cloud:       'rgba(125,212,252,0.04)',
+        star:        'rgba(255,255,255,0.7)',
+        scoreColor:  '#7dd4fc',
+        particle:    '#7dd4fc',
+      }
+    };
+
+    /* =============================================
+       状态机
+    ============================================= */
+    let state = {
+      phase:      'idle',   // idle | running | dead
+      score:      0,
+      bestScore:  0,
+      speed:      CONFIG.initialSpeed,
+      isNight:    false,
+      nightTimer: 0,
+      frameCount: 0,
+      totalPlays: 0,
+    };
+
+    /* =============================================
+       恐龙对象
+    ============================================= */
+    const dino = {
+      x:          CONFIG.dinoX,
+      y:          CONFIG.groundY,
+      w:          44,
+      h:          48,
+      vy:         0,
+      isDucking:  false,
+      isOnGround: true,
+      animFrame:  0,
+      animTimer:  0,
+      duckW:      56,
+      duckH:      28,
+      jumpCount:  0,
+
+      get hitbox() {
+        const pad = 6;
+        return {
+          x: this.x + pad,
+          y: this.y + pad,
+          w: (this.isDucking ? this.duckW : this.w) - pad * 2,
+          h: (this.isDucking ? this.duckH : this.h) - pad * 2,
+        };
+      },
+
+      jump() {
+        if (this.isOnGround || this.jumpCount < 1) {
+          this.vy = this.isDucking ? CONFIG.duckJumpForce : CONFIG.jumpForce;
+          this.isOnGround = false;
+          this.isDucking = false;
+          this.jumpCount++;
+          spawnDustParticles(this.x + this.w / 2, CONFIG.groundY + this.h);
+        }
+      },
+
+      duck(active) {
+        if (!this.isOnGround) {
+          if (active) this.vy = Math.min(this.vy + 4, 12);
+          return;
+        }
+        this.isDucking = active;
+      },
+
+      update() {
+        // 重力
+        this.vy += CONFIG.gravity;
+        this.y += this.vy;
+
+        // 落地检测
+        const groundTop = CONFIG.groundY - (this.isDucking ? this.duckH : this.h) + (this.isDucking ? this.duckH : this.h);
+        const floorY = CONFIG.groundY;
+
+        if (this.y >= floorY) {
+          this.y = floorY;
+          this.vy = 0;
+          this.isOnGround = true;
+          this.jumpCount = 0;
+        }
+
+        // 行走动画帧
+        if (this.isOnGround) {
+          this.animTimer++;
+          if (this.animTimer > 8) {
+            this.animFrame = (this.animFrame + 1) % 2;
+            this.animTimer = 0;
+          }
+        }
+      },
+
+      draw(ctx, palette) {
+        ctx.save();
+        const cx = this.x;
+        const cy = this.isDucking ? this.y - this.duckH : this.y - this.h;
+        const w  = this.isDucking ? this.duckW : this.w;
+        const h  = this.isDucking ? this.duckH : this.h;
+        const c  = palette.dino;
+
+        ctx.fillStyle = c;
+        ctx.shadowColor = c;
+        ctx.shadowBlur = 12;
+
+        if (this.isDucking) {
+          this._drawDucking(ctx, cx, cy, w, h, c);
+        } else {
+          this._drawStanding(ctx, cx, cy, w, h, c);
+        }
+
+        ctx.restore();
+      },
+
+      _drawStanding(ctx, x, y, w, h, c) {
+        // 身体
+        this._roundRect(ctx, x + 8, y + 16, w - 12, h - 20, 4);
+        ctx.fill();
+        // 颈部+头
+        this._roundRect(ctx, x + 18, y, 22, 22, 6);
+        ctx.fill();
+        // 眼睛
+        ctx.fillStyle = '#0a0a0f';
+        ctx.beginPath();
+        ctx.arc(x + 32, y + 9, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(x + 33, y + 8, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        // 尾巴
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 28);
+        ctx.lineTo(x - 8, y + 36);
+        ctx.lineTo(x + 2, y + 38);
+        ctx.lineTo(x + 14, y + 30);
+        ctx.fill();
+        // 腿
+        const legOffset = this.animFrame === 0 ? 0 : 4;
+        this._drawLeg(ctx, x + 14, y + h - 12, legOffset, c);
+        this._drawLeg(ctx, x + 22, y + h - 12, -legOffset, c);
+      },
+
+      _drawDucking(ctx, x, y, w, h, c) {
+        ctx.fillStyle = c;
+        this._roundRect(ctx, x, y + 4, w, h - 4, 6);
+        ctx.fill();
+        // 眼睛
+        ctx.fillStyle = '#0a0a0f';
+        ctx.beginPath();
+        ctx.arc(x + w - 12, y + 12, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(x + w - 11, y + 11, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        // 腿
+        const legOffset = this.animFrame === 0 ? 0 : 3;
+        this._drawLeg(ctx, x + 16, y + h - 2, legOffset, c);
+        this._drawLeg(ctx, x + 28, y + h - 2, -legOffset, c);
+      },
+
+      _drawLeg(ctx, x, y, offset, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x - 3, y, 6, 10 + offset);
+        ctx.fillRect(x - 3, y + 10 + offset, 10, 4);
+      },
+
+      _roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+    };
+
+    /* =============================================
+       障碍物系统
+    ============================================= */
+    const obstacles = [];
+    let nextObstacleAt = 600;
+
+    function createCactus(x) {
+      const types = [
+        { w: 20, h: 50, segments: 1 },
+        { w: 36, h: 50, segments: 2 },
+        { w: 52, h: 55, segments: 3 },
+      ];
+      const t = types[Math.floor(Math.random() * types.length)];
+      return {
+        type:     'cactus',
+        x,
+        y:        CONFIG.groundY - t.h,
+        w:        t.w,
+        h:        t.h,
+        segments: t.segments,
+      };
+    }
+
+    function createPterodactyl(x) {
+      const height = CONFIG.groundY - 100 - Math.random() * 60;
+      return {
+        type:      'pterodactyl',
+        x,
+        y:         height - 20,
+        w:         52,
+        h:         24,
+        animFrame: 0,
+        animTimer: 0,
+      };
+    }
+
+    function spawnObstacle() {
+      const x = CONFIG.canvasWidth + 50;
+      const isPtero = state.score > 300 && Math.random() < 0.28;
+      obstacles.push(isPtero ? createPterodactyl(x) : createCactus(x));
+    }
+
+    function updateObstacles() {
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        obstacles[i].x -= state.speed;
+        if (obstacles[i].type === 'pterodactyl') {
+          obstacles[i].animTimer++;
+          if (obstacles[i].animTimer > 10) {
+            obstacles[i].animFrame = (obstacles[i].animFrame + 1) % 2;
+            obstacles[i].animTimer = 0;
+          }
+        }
+        if (obstacles[i].x + obstacles[i].w < -20) {
+          obstacles.splice(i, 1);
+        }
+      }
+    }
+
+    function drawObstacles(ctx, palette) {
+      obstacles.forEach(ob => {
+        if (ob.type === 'cactus') drawCactus(ctx, ob, palette);
+        else drawPterodactyl(ctx, ob, palette);
+      });
+    }
+
+    function drawCactus(ctx, ob, palette) {
+      ctx.save();
+      ctx.fillStyle = palette.obstacle;
+      ctx.shadowColor = palette.obstacle;
+      ctx.shadowBlur = 10;
+
+      const segW = 18;
+      const gap  = (ob.w - segW) / Math.max(ob.segments - 1, 1);
+
+      for (let i = 0; i < ob.segments; i++) {
+        const sx = ob.x + i * (ob.segments > 1 ? gap : 0);
+        // 主干
+        ctx.fillRect(sx + 4, ob.y, segW - 8, ob.h);
+        // 左臂
+        if (i === 0) {
+          ctx.fillRect(sx, ob.y + 14, 6, 20);
+          ctx.fillRect(sx, ob.y + 6, 6, 12);
+        }
+        // 右臂
+        if (i === ob.segments - 1) {
+          ctx.fillRect(sx + segW - 6, ob.y + 18, 6, 18);
+          ctx.fillRect(sx + segW - 6, ob.y + 10, 6, 12);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawPterodactyl(ctx, ob, palette) {
+      ctx.save();
+      ctx.fillStyle = palette.pterodactyl;
+      ctx.shadowColor = palette.pterodactyl;
+      ctx.shadowBlur = 12;
+
+      const wingY = ob.animFrame === 0 ? -6 : 4;
+
+      // 身体
+      ctx.beginPath();
+      ctx.ellipse(ob.x + 26, ob.y + 14, 14, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 左翼
+      ctx.beginPath();
+      ctx.moveTo(ob.x + 14, ob.y + 10);
+      ctx.quadraticCurveTo(ob.x + 4, ob.y + wingY, ob.x, ob.y + 8);
+      ctx.quadraticCurveTo(ob.x + 4, ob.y + 18, ob.x + 14, ob.y + 18);
+      ctx.fill();
+
+      // 右翼
+      ctx.beginPath();
+      ctx.moveTo(ob.x + 38, ob.y + 10);
+      ctx.quadraticCurveTo(ob.x + 48, ob.y + wingY, ob.x + 52, ob.y + 8);
+      ctx.quadraticCurveTo(ob.x + 48, ob.y + 18, ob.x + 38, ob.y + 18);
+      ctx.fill();
+
+      // 头部+嘴
+      ctx.fillRect(ob.x + 38, ob.y + 8, 14, 10);
+      ctx.fillStyle = palette.bg || '#0a0a0f';
+      ctx.beginPath();
+      ctx.arc(ob.x + 44, ob.y + 11, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /* =============================================
+       粒子系统
+    ============================================= */
+    const particles = [];
+
+    function spawnDustParticles(x, y) {
+      for (let i = 0; i < 6; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 4,
+          vy: -Math.random() * 3 - 1,
+          life: 1,
+          decay: 0.06 + Math.random() * 0.04,
+          size: 2 + Math.random() * 3,
+          type: 'dust',
+        });
+      }
+    }
+
+    function spawnDeathParticles(x, y) {
+      for (let i = 0; i < 20; i++) {
+        const angle = (i / 20) * Math.PI * 2;
+        const speed = 2 + Math.random() * 5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          life: 1,
+          decay: 0.02 + Math.random() * 0.03,
+          size: 3 + Math.random() * 5,
+          type: 'death',
+        });
+      }
+    }
+
+    function updateParticles() {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.life -= p.decay;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function drawParticles(ctx, palette) {
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = p.life * 0.8;
+        ctx.fillStyle = p.type === 'death' ? palette.obstacle : palette.particle;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    /* =============================================
+       云朵 / 星星系统
+    ============================================= */
+    const clouds = [];
+    const stars = [];
+
+    function initClouds() {
+      for (let i = 0; i < 5; i++) {
+        clouds.push({
+          x: Math.random() * CONFIG.canvasWidth,
+          y: 20 + Math.random() * 80,
+          w: 60 + Math.random() * 80,
+          h: 20 + Math.random() * 20,
+          speed: 0.5 + Math.random() * 0.8,
+        });
+      }
+    }
+
+    function initStars() {
+      for (let i = 0; i < 80; i++) {
+        stars.push({
+          x:        Math.random() * CONFIG.canvasWidth,
+          y:        Math.random() * 160,
+          r:        0.5 + Math.random() * 1.5,
+          opacity:  Math.random(),
+          twinkle:  Math.random() * Math.PI * 2,
+        });
+      }
+    }
+
+    function updateClouds() {
+      clouds.forEach(c => {
+        c.x -= c.speed * (state.speed / CONFIG.initialSpeed) * 0.3;
+        if (c.x + c.w < 0) {
+          c.x = CONFIG.canvasWidth + 50;
+          c.y = 20 + Math.random() * 80;
+        }
+      });
+    }
+
+    function drawClouds(ctx, palette) {
+      clouds.forEach(c => {
+        ctx.save();
+        ctx.fillStyle = palette.cloud;
+        ctx.beginPath();
+        ctx.ellipse(c.x + c.w / 2, c.y + c.h / 2, c.w / 2, c.h / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawStars(ctx, palette, alpha) {
+      if (alpha <= 0) return;
+      stars.forEach(s => {
+        s.twinkle += 0.02;
+        const tw = 0.5 + 0.5 * Math.sin(s.twinkle);
+        ctx.save();
+        ctx.globalAlpha = alpha * s.opacity * tw;
+        ctx.fillStyle = palette.night.star;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    /* =============================================
+       地面绘制
+    ============================================= */
+    let groundOffset = 0;
+    const groundSegments = [];
+
+    function initGround() {
+      for (let i = 0; i < 30; i++) {
+        groundSegments.push({
+          x: i * 35 + Math.random() * 15,
+          y: CONFIG.groundY + 2 + Math.random() * 6,
+          w: 5 + Math.random() * 20,
+          h: 1.5,
+        });
+      }
+    }
+
+    function drawGround(ctx, palette) {
+      // 主地面线
+      ctx.save();
+      ctx.strokeStyle = palette.groundLine;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, CONFIG.groundY);
+      ctx.lineTo(CONFIG.canvasWidth, CONFIG.groundY);
+      ctx.stroke();
+
+      // 地面纹理碎片
+      ctx.fillStyle = palette.groundLine;
+      groundSegments.forEach(seg => {
+        const x = ((seg.x - groundOffset) % (CONFIG.canvasWidth + 50) + CONFIG.canvasWidth + 50) % (CONFIG.canvasWidth + 50);
+        ctx.fillRect(x, seg.y, seg.w, seg.h);
+      });
+
+      ctx.restore();
+
+      groundOffset += state.speed * 0.5;
+    }
+
+    /* =============================================
+       碰撞检测
+    ============================================= */
+    function checkCollision() {
+      const dh = dino.hitbox;
+      for (const ob of obstacles) {
+        const oh = { x: ob.x + 4, y: ob.y + 4, w: ob.w - 8, h: ob.h - 4 };
+        if (
+          dh.x < oh.x + oh.w &&
+          dh.x + dh.w > oh.x &&
+          dh.y < oh.y + oh.h &&
+          dh.y + dh.h > oh.y
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /* =============================================
+       昼夜过渡
+    ============================================= */
+    let nightAlpha = 0;
+    let nightTarget = 0;
+
+    function updateNightMode() {
+      const nightCycle = Math.floor(state.score / CONFIG.nightModeScore);
+      nightTarget = (nightCycle % 2 === 1) ? 1 : 0;
+      if (nightAlpha < nightTarget) nightAlpha = Math.min(nightAlpha + 0.008, nightTarget);
+      else if (nightAlpha > nightTarget) nightAlpha = Math.max(nightAlpha - 0.008, nightTarget);
+    }
+
+    function blendPalettes(a, b, t) {
+      const lerp = (v1, v2) => {
+        // 简单字符串混合：只用其中一个
+        return t > 0.5 ? v2 : v1;
+      };
+      return {
+        bg:         lerpColor(a.bg, b.bg, t),
+        ground:     lerpColor(a.ground, b.ground, t),
+        groundLine: t > 0.5 ? b.groundLine : a.groundLine,
+        dino:       t > 0.5 ? b.dino : a.dino,
+        obstacle:   t > 0.5 ? b.obstacle : a.obstacle,
+        pterodactyl:t > 0.5 ? b.pterodactyl : a.pterodactyl,
+        cloud:      t > 0.5 ? b.cloud : a.cloud,
+        star:       b.star,
+        scoreColor: t > 0.5 ? b.scoreColor : a.scoreColor,
+        particle:   t > 0.5 ? b.particle : a.particle,
+      };
+    }
+
+    function lerpColor(hex1, hex2, t) {
+      const r1 = parseInt(hex1.slice(1,3),16), g1 = parseInt(hex1.slice(3,5),16), b1 = parseInt(hex1.slice(5,7),16);
+      const r2 = parseInt(hex2.slice(1,3),16), g2 = parseInt(hex2.slice(3,5),16), b2 = parseInt(hex2.slice(5,7),16);
+      const r = Math.round(r1 + (r2-r1)*t);
+      const g = Math.round(g1 + (g2-g1)*t);
+```
